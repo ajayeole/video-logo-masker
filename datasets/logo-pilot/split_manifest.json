@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "val_fraction": 0.2,
+  "test_fraction": 0.2,
+  "holdout_logos": [],
+  "source_fingerprint": "3000d1ff05a4b329ddacc6b47ae11c2c75a350ab1d1e66ee841c4e71da79d574",
+  "groups": {
+    "EP_07": "train",
+    "artemis": "val",
+    "mountaintop": "train",
+    "voa": "test"
+  },
+  "dataset_fingerprint": "6d2c06f88d8281ade2222979d87855260a53c6a22156842e4b568ddf4f26afb6"
+}

@@ -1,0 +1,21 @@
+# Video Logo Masking Studio (GUI) settings. Paths are relative to the repo root unless absolute.
+# Env overrides: VLM_STUDIO_HOME (home), VLM_ASSET_ROOT (asset_root), VLM_STUDIO_CONFIG (this file).
+home: data/studio                 # SQLite job DB, imported datasets, experiments, trained checkpoints, logs (relative to the repo root unless absolute)
+asset_root: .                     # where existing models/, datasets/, data/input/ and runs/ live
+pipeline_config: configs/mvp_pipeline.yaml   # base video pipeline config (GUI settings are overrides on top)
+train_config: configs/mvp_train.yaml         # defaults for new training experiments
+output_dir: data/studio/outputs   # default export folder (relative to repo root)
+model_dirs: [models]              # scanned for *.pt (relative to asset_root); <home>/models is always scanned
+run_dirs: [runs/mvp]              # scanned for run_record.json / eval.json to attach metrics to existing checkpoints
+dataset_dirs: [datasets/mvp]      # scanned for YOLO datasets (linked read-only, never modified)
+input_dirs: [data/input]          # shortcuts in the video picker (relative to asset_root)
+gpu:
+  index: 0
+  check_vram: true                # after taking the GPU lease, also require this much free VRAM (else keep waiting)
+  vram_train_mb: 9000
+  vram_eval_mb: 3000
+  vram_video_mb: 2500
+  poll_s: 3
+api:
+  host: 127.0.0.1
+  port: 8765

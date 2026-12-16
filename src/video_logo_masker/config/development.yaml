@@ -1,0 +1,42 @@
+application:
+  log_level: INFO
+  log_file: null
+
+batch:
+  database: data/jobs.sqlite3
+  retry_attempts: 0
+
+video:
+  input_dir: data/input
+  output_dir: data/output
+  temp_dir: data/temp
+  validation_tolerance_ms: 5
+
+detection:
+  backend: mock
+  device: cpu
+  checkpoint: null
+  confidence: 0.25
+  image_size: 640
+  half: false
+
+masking:
+  padding_pixels: 5
+  padding_percent: 0
+
+tracking:
+  fixed_interval: null
+  initial_interval: 2
+  moving_interval: 2
+  stable_interval: 5
+  max_detection_interval_ms: 200
+  max_missing_frames: 8
+  confidence_threshold: 0.5
+  association_iou: 0.2
+  scene_threshold: 0.25
+  motion_threshold: 60
+
+segmentation:
+  enabled: false
+  checkpoint: null
+  max_gap_frames: 3

@@ -1,0 +1,7 @@
+application:
+  log_file: data/logs/application.jsonl
+
+detection:
+  backend: yolo
+  device: cuda
+  checkpoint: models/yolo11s_logo.pt

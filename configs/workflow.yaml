@@ -1,0 +1,10 @@
+version: 1
+sources:
+  - ../data/input/idollive_tv_dcrunch.webm
+  - ../data/input/test_vid.mp4
+  - ../data/input/sample_ep_07.mp4
+  - ../data/input/cbcsports_sample.mp4
+workspace: ../runs/workbench
+training_config: training.yaml
+releases: ../runs/releases
+seed: 42

@@ -1,0 +1,98 @@
+# MVP pipeline configuration: python -m video_logo_masker.mvp {process|batch} --config configs/mvp_pipeline.yaml
+# Any key can be overridden on the CLI: --set temporal.min_hits=4 --set detector.conf=0.3
+detector:
+  weights: models/logo_watermark_yolo11s_v1.pt   # produced by scripts/train_mvp.py
+  device: auto            # auto | cuda:0 | cpu
+  imgsz: 960              # match training resolution
+  conf: 0.2               # raw detector threshold (temporal.det_conf filters again)
+  iou: 0.5
+  half: true              # FP16 on CUDA
+  max_det: 20
+  batch_size: 16          # halves automatically on CUDA OOM
+decode_hwaccel: none      # none | auto | cuda (NVDEC was slower than CPU decode on our 1080p bench)
+render_mode: auto         # auto | native (single ffmpeg: decode->drawbox->encode) | pipe (python frames)
+native_max_runs: 400      # auto: native render when the mask timeline has <= this many constant-box runs
+sample_every_n_frames: 2  # run YOLO on every Nth frame; timeline interpolates between samples
+temporal:
+  det_conf: 0.25
+  new_track_conf: 0.35
+  assoc_iou: 0.3
+  assoc_center_frac: 0.6
+  max_size_ratio: 2.0
+  lost_timeout_s: 1.5
+  template_tracking: true
+  template_score: 0.75
+  template_search_scale: 2.5
+  template_max_s: 2.0
+  min_hits: 3
+  min_duration_s: 0.5
+  min_target_score: 1.2
+  reacquire: true
+  reacquire_same_place_iou: 0.3
+  reacquire_min_hits: 6
+  reacquire_min_evidence_frac: 0.2
+  reacquire_size_ratio: 2.0
+  allow_position_change: true
+  max_overlap_frames: 2
+  max_gap_s: 1.0
+  smooth_window: 5
+  static_iou: 0.85
+  pre_pad_s: 0.25
+  post_pad_s: 0.25
+  box_pad_frac: 0.08
+  box_pad_px: 4
+  # sites (fragments/reappearances of one logo at one place), priors, OpenCV presence verification
+  site_merge_iou: 0.3   # tracks whose median boxes overlap this much form one site
+  site_merge_containment: 0.7   # ...or one box lies this much inside the other (icon + wordmark)
+  site_merge_max_grow: 1.6   # ...and the container is at most this much larger on one axis (logo+text
+  static_motion_frac: 0.08   # site is static if det-box centre std <= frac * box diagonal
+  static_bonus: 1.5   # watermarks are overlays: prefer static sites
+  edge_band: 0.2   # centre within this fraction of a frame edge => edge site
+  edge_bonus: 1.5   # watermarks sit near edges/corners
+  center_penalty: 0.35   # centre in the middle half of both axes => unlikely watermark
+  verify_presence: true
+  verify_top_k: 3   # verify this many best static sites
+  verify_min_site_hits: 4   # detector hits needed before a site may be extended by verification
+  verify_min_score: 0.3   # absolute gradient-NCC floor for "logo present"
+  verify_rel_score: 0.6   # ...and >= this * median score on detector-hit frames
+  verify_max_threshold: 0.4   # cap: a template overfit to one scene must not set the bar too high
+  verify_refine_iters: 2   # rebuild the template from verified frames this many times
+  verify_template_bin_s: 1.0   # template uses at most one frame per this many seconds
+  verify_template_percentile: 30.0   # per-pixel statistic over template frames; low => only persistent edges
+  verify_veto: true   # drop target segments the template clearly rejects (detector FPs)
+  verify_veto_presence: 0.1   # ...segment (obs cluster) with verified presence below this fraction
+  verify_veto_min_quality: 0.5   # ...only if the template matches the detector frames this well
+  verify_veto_max_frac: 0.5   # ...and never veto more than this fraction of the target's detections
+  verify_window_s: 0.5   # majority filter over per-frame presence
+  verify_slack_frac: 0.15   # search margin around the site box (small jitter)
+  verify_max_px: 4000   # crops downscaled to at most this many pixels (memory/speed)
+  verify_memory_mb: 512   # crop buffer budget; stride grows for very long videos
+  verify_coverage_weight: 4.0   # final site score *= 1 + weight * verified coverage
+mask:                     # how the target logo box is covered (GUI: Video Processing > Mask; CLI: --mask-*)
+  type: solid             # solid | blur | pixelate
+  color: white            # solid: #rrggbb, #rgb, a name (white, black, red, ...) or [r, g, b]
+  opacity: 1.0            # solid: 0 < opacity <= 1 (1 = opaque fill)
+  blur_strength: 20       # blur: Gaussian sigma in pixels
+  pixel_size: 16          # pixelate: block size in pixels
+  padding_px: 0           # extra pixels around the tracked box on every side (on top of temporal.box_pad_*)
+output_dir: data/output/mvp
+output_suffix: _masked
+output_container: same        # same | mp4 | mkv | mov | webm | avi
+encode:
+  video_codec: auto           # auto -> libx264 (mp4/mov/mkv/avi), libvpx-vp9 (webm); or h264_nvenc
+  crf: 18
+  preset: fast                # same SSIM/PSNR as medium on our bench, ~18% faster
+  vp9_crf: 24
+  vp9_cpu_used: 4
+  nvenc_cq: 19
+  nvenc_preset: p5
+  prefer_nvenc: false         # true: h264_nvenc for mp4/mov/mkv/avi (faster, ~2x larger files)
+  webm_codec: auto            # auto: av1_nvenc when available, else libvpx-vp9 | libvpx-vp9 for old-Safari playback
+  av1_cq: 28
+  vp9_tile_columns: 2
+  threads: 0
+  pix_fmt: auto
+no_target_action: copy        # copy: stream-copy the video untouched when no logo is verified | skip
+overwrite: false              # batch re-runs skip finished outputs
+validate_full_decode: true
+mask_check_samples: 5

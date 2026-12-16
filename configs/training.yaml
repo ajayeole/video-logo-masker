@@ -1,0 +1,15 @@
+# Paths are relative to this file.
+dataset: ../datasets/logo-pilot/data.yaml
+model: ../models/yolo11s.pt
+output: ../runs/yolo11s-pilot
+device: "0"
+imgsz: 640
+epochs: 5
+batch: 4
+seed: 42
+patience: 20
+workers: 2
+notes: "YOLO11s generic-logo baseline"
+augmentation:
+  mosaic: 0.5
+  fliplr: 0.5

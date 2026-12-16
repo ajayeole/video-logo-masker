@@ -1,0 +1,61 @@
+# MVP dataset build configuration (paths relative to repo root).
+# Used by scripts/dataset/build_mvp_dataset.py. Never edit source media; outputs go to output_root.
+version: logo_watermark_v1
+seed: 42
+class_name: logo_watermark
+output_root: datasets/mvp
+external_root: datasets/external/raw
+
+logo_sources:
+  kaggle_popular_brand_logos:
+    url: https://www.kaggle.com/datasets/kkhandekar/popular-brand-logos-image-dataset
+    # Archive search order; first existing file is copied (not moved) into external_root.
+    archive_candidates: ["/tmp/popular-brand-logos-v1.zip", "~/Downloads/Logos.zip"]
+    license: "Kaggle page lists CC0; upstream artwork owners retain trademark rights. Internal research/training use."
+  revanks_logo_images:
+    url: https://github.com/revanks/logo-images-dataset
+    clone_dir: revanks-logo-images   # filled by scripts/dataset/fetch_revanks_subset.py (logodix subset, no full clone)
+    max_images_per_brand: 4      # representative subset, not the 556K collection
+    license: "Repository states educational/research use only; original creators retain copyright."
+
+# Brands whose names match these substrings are forced out of train (held-out channel identities).
+heldout_brand_substrings: [voa, "voice of america", cbc, nasa, goodshort, fagr]
+identity_split: {train: 0.8, val: 0.1, test: 0.1}
+dedupe_hamming: 4
+
+frames:
+  every_seconds: 1.0
+  dedupe_hamming: 3
+  # role: train | val | test (whole-video split; prevents background leakage)
+  # exclude: normalized [x1,y1,x2,y2] zones holding the video's own unlabeled logo; synthetic crops avoid them.
+  videos:
+    idollive:    {path: data/input/idollive_tv_dcrunch.webm, role: train, exclude: [[0.0, 0.0, 0.12, 0.2]]}
+    mountaintop: {path: data/input/mountaintop_news_hatfield_mccoy_1080p.mp4, role: train, exclude: [[0.84, 0.0, 1.0, 0.24]]}
+    ep07:        {path: data/input/sample_ep_07.mp4, role: train, exclude: [[0.0, 0.0, 0.3, 0.1]]}
+    artemis:     {path: data/input/nasa-artemis-i-complete.webm, role: val, exclude: [[0.82, 0.0, 1.0, 0.25]]}
+    ep10:        {path: data/input/sample_ep_10.mp4, role: val, exclude: [[0.0, 0.0, 0.3, 0.1]]}
+    voa_news:    {path: data/input/voa_news_2017-07-03_1080p.mp4, role: test, exclude: [[0.84, 0.78, 1.0, 1.0]]}
+    cbcsports:   {path: data/input/cbcsports_sample.mp4, role: test, exclude: [[0.7, 0.0, 1.0, 0.1]]}
+    voa_africa:  {path: data/input/voa_africa_a54_tech_report_2023.mp4, role: test, exclude: [[0.0, 0.74, 0.14, 1.0]]}
+
+# Reviewed real frames already in the repo (YOLO labels, class 0 'logo' -> logo_watermark).
+real_annotated:
+  root: datasets/annotated
+  groups: {EP_07: train, mountaintop: train, artemis: val, voa: test_real}
+  train_repeat: 4
+
+synthetic:
+  counts: {train: 7000, val: 800, test: 800}
+  out_long_side: 1280
+  crop_min_area: 0.35
+  positive_fraction: 0.72
+  second_logo_prob: 0.15
+  negative_overlay_prob: 0.45     # chance a positive image also gets a hard-negative element
+  logo_width_frac: [0.03, 0.2]    # logo width relative to output width (small-biased)
+  corner_prob: 0.7
+  partial_out_prob: 0.06          # logo sliding in/out of frame (>=50% visible)
+  opacity: [0.3, 1.0]
+  min_contrast: 8                 # mean abs pixel change under the logo; fainter logos are discarded
+  styles: {original: 0.35, white: 0.25, dark: 0.1, gray: 0.1, tint: 0.1, outline_white: 0.1}
+  jpeg_quality: [35, 95]
+  min_visible_box_px: 8

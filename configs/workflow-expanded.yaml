@@ -1,0 +1,14 @@
+version: 1
+sources:
+  - ../data/input/idollive_tv_dcrunch.webm
+  - ../data/input/test_vid.mp4
+  - ../data/input/sample_ep_07.mp4
+  - ../data/input/cbcsports_sample.mp4
+  - ../data/input/sample_ep_10.mp4
+  - ../data/input/mountaintop_news_hatfield_mccoy_1080p.mp4
+  - ../data/input/voa_africa_a54_tech_report_2023.mp4
+  - ../data/input/voa_news_2017-07-03_1080p.mp4
+workspace: ../runs/workbench
+training_config: training.yaml
+releases: ../runs/releases
+seed: 42

@@ -1,0 +1,42 @@
+# Hard-negative fine-tune of v1: 235 mined logo-free crops (x3) added to train as hn_*.jpg (scripts/mine_hard_negatives.py).
+# YOLO11 training config for the MVP generic logo/watermark detector (single class logo_watermark).
+# Used by scripts/train_mvp.py. Paths are relative to the repo root.
+run_name: yolo11s_lw_v2_hn
+project: runs/mvp
+model: models/logo_watermark_yolo11s_v1.pt   # fine-tune v1 after hard-negative mining
+data: datasets/mvp/logo_watermark_v1/data.yaml
+eval_sets:                        # evaluated after training with the best checkpoint
+  test_unseen: datasets/mvp/logo_watermark_v1/data_test_unseen.yaml
+  test_real: datasets/mvp/logo_watermark_v1/data_test_real.yaml
+  test_roboflow: datasets/mvp/logo_watermark_v1/data_test_roboflow.yaml
+release_checkpoint: models/logo_watermark_yolo11s_v2.pt
+min_free_vram_mb: 9000            # refuse to start if the GPU is busy
+monitor_interval_s: 30            # nvidia-smi / RAM sampling into resources.csv
+fp_conf: 0.25                     # confidence used for false-positive / recall at operating point
+train:
+  epochs: 15
+  patience: 6
+  imgsz: 960                      # small watermarks need resolution
+  batch: 16
+  device: 0
+  workers: 8
+  cache: ram
+  amp: true
+  seed: 42
+  deterministic: false
+  optimizer: AdamW
+  lr0: 0.0005
+  warmup_epochs: 1
+  cos_lr: true
+  close_mosaic: 3
+  # augmentations (scale = multi-scale object sizes; flips mild because many logos are wordmarks)
+  hsv_h: 0.015
+  hsv_s: 0.6
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.5
+  fliplr: 0.3
+  mosaic: 1.0
+  mixup: 0.05
+  plots: true

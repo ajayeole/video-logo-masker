@@ -1,0 +1,28 @@
+# Core dependencies
+PyYAML>=6.0,<7
+
+# Media I/O
+av>=18.1.1,<19
+numpy>=2,<3
+
+# CPU tracking (note: conflicts with ultralytics/training extra in uv)
+opencv-python-headless>=4.13,<5
+
+# Dataset utilities
+Pillow>=12,<14
+
+# Studio GUI backend
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+websockets>=12
+python-multipart>=0.0.9
+psutil>=5.9
+
+# Optional: Training (uncomment if using GPU/YOLO training; remove opencv-python-headless if needed)
+# ultralytics==8.4.223
+# torch==2.11.0
+# torchvision==0.26.0
+
+# Optional: Development / Testing
+# pytest>=8,<10
+# httpx>=0.27

@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@layer base {
+  body { @apply text-slate-800 antialiased; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  input, select, textarea { @apply rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100; }
+  input[type="checkbox"] { @apply h-4 w-4 p-0 accent-indigo-600; }
+  input[type="color"] { @apply h-8 w-14 p-0.5; }
+  table { @apply w-full text-sm; }
+  th { @apply text-left text-xs font-semibold uppercase tracking-wide text-slate-500 px-3 py-2 border-b border-slate-200; }
+  td { @apply px-3 py-2 border-b border-slate-100 align-top; }
+}

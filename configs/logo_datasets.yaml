@@ -1,0 +1,54 @@
+# Registry of external logo sources. No data is downloaded or approved by this file.
+version: 1
+catalog_root: ../datasets/logo-catalog
+intended_use: internal-academic-research
+sources:
+  - id: popular-brand-logos-kaggle
+    url: https://www.kaggle.com/datasets/kkhandekar/popular-brand-logos-image-dataset
+    kind: clean-logo-artwork
+    annotations: none
+    role: identity-exemplars-and-synthetic-augmentation
+    license_note: Kaggle page claims CC0; original artwork provenance requires review.
+    status: registered-not-downloaded
+  - id: revanks-logo-images
+    url: https://github.com/revanks/logo-images-dataset
+    kind: scraped-logo-images
+    annotations: none
+    role: identity-exemplars-after-quality-review
+    license_note: Repository says educational or research only; original creators retain copyright.
+    status: registered-not-downloaded
+  - id: roboflow-raveesh-logo
+    url: https://universe.roboflow.com/raveesh-gupta/logo-dataset-3itmd
+    kind: object-detection
+    annotations: bounding-boxes
+    role: generic-detector-pretraining-and-identity-exemplars
+    license_note: Roboflow lists Public Domain; derived from academic-only QMUL-OpenLogo.
+    status: registered-not-downloaded
+  - id: logodet-3k
+    url: https://github.com/Wangjing1551/LogoDet-3K-Dataset
+    kind: object-detection
+    annotations: bounding-boxes
+    role: generic-detector-pretraining
+    license_note: Author repository has no explicit dataset reuse license; confirm terms before import.
+    status: registered-not-downloaded
+  - id: flickrlogos-32
+    url: https://www.uni-augsburg.de/en/fakultaet/fai/informatik/prof/mmc/research/datensatze/
+    kind: object-detection
+    annotations: bounding-boxes
+    role: research-benchmark
+    license_note: Confirm image and dataset reuse terms with the provider before import.
+    status: registered-not-downloaded
+  - id: osld
+    url: https://github.com/mubastan/osld
+    kind: object-detection-and-clean-exemplars
+    annotations: bounding-boxes
+    role: research-pretraining-and-identity-exemplars
+    license_note: CC BY-NC 4.0; research use only.
+    status: registered-not-downloaded
+  - id: weblogo-2m
+    url: https://weblogo2m.github.io/
+    kind: weakly-labeled-images
+    annotations: image-level-training-and-boxed-test
+    role: research-pretraining-experiment
+    license_note: Academic research use only; original image owners retain copyright.
+    status: registered-not-downloaded
